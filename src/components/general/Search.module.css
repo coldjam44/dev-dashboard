@@ -1,0 +1,50 @@
+.main {
+  width: 95%;
+  max-width: 696px;
+  height: 56px;
+  margin: 0 auto;
+  padding-right: 24px;
+  border-radius: 10px;
+  background: #f0f2f5;
+  overflow: hidden;
+
+  display: flex;
+}
+
+[dir="rtl"] .main {
+  padding-right: 0;
+  padding-left: 24px;
+}
+
+.input {
+  height: 100%;
+  min-width: 50px;
+  padding: 0 24px;
+  background: transparent;
+
+  flex-grow: 1;
+}
+
+.submitBtn {
+  background: transparent;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 450px) {
+  .main {
+    padding-right: 16px;
+    border-radius: 100px;
+  }
+
+  [dir="rtl"] .main {
+    padding-right: 0;
+    padding-left: 16px;
+  }
+
+  .input {
+    padding: 0 18px;
+  }
+}

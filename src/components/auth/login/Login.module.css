@@ -1,0 +1,55 @@
+.leftSide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 60px;
+}
+
+.formHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 36px;
+  text-align: center;
+  color: #171717;
+}
+
+.description {
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  color: #667185;
+}
+
+.rightSide {
+  padding: 0 4.16vw;
+  background: linear-gradient(33.74deg, #00357b 1.89%, #0b3977 98.01%);
+}
+
+.rightSideImageContainer {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.rightSideImageContainer img {
+  object-fit: contain;
+}
+
+@media (max-width: 850px) {
+  .leftSide {
+    padding: 100px 20px 0;
+    justify-content: flex-start;
+  }
+
+  .rightSide {
+    display: none;
+  }
+}

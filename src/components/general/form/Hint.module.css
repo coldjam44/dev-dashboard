@@ -1,0 +1,23 @@
+.main {
+  font-family: var(--font-montserrat);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 17.07px;
+  text-align: center;
+  color: var(--c-accent-3);
+}
+
+[dir="rtl"] .main {
+  font-size: 13px;
+}
+
+.main a {
+  font-weight: 600;
+  color: var(--c-background);
+
+  transition: 0.2s ease;
+}
+
+.main a:hover {
+  color: var(--c-background-hover);
+}

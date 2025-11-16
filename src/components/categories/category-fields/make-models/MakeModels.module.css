@@ -1,0 +1,45 @@
+.addModelBtn {
+  width: 100%;
+  height: 70px;
+  margin: 0 auto 24px;
+  border-radius: 14px;
+  background-color: white;
+  border: 1px solid #daf5ff;
+
+  font-family: var(--font-poppins);
+  font-weight: 500;
+  font-size: 18.38px;
+  line-height: 100%;
+  color: #00357b;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+
+  transition: 0.15s ease;
+}
+
+.addModelBtn:hover {
+  background: #daf5ff;
+}
+
+.addModelBtn:active {
+  background: #ebfaff;
+}
+
+.link {
+  color: var(--c-background);
+}
+
+.link:active {
+  color: black;
+}
+
+.catImage {
+  min-height: 50px;
+  width: auto;
+  padding: 0px;
+  border: 1px dashed rgba(0, 0, 0, 0.25);
+  border-radius: 7px;
+}

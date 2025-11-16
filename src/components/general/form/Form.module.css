@@ -1,0 +1,14 @@
+.main {
+  min-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (max-width: 850px) {
+  .main {
+    width: 100%;
+    max-width: 460px;
+    min-width: 100px;
+  }
+}

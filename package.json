@@ -1,0 +1,43 @@
+{
+  "name": "motors-sooq-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "PORT=49160 next dev -H 0.0.0.0",
+    "dev:49160": "PORT=49160 next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start",
+    "start:49160": "next start -p 49160",
+    "lint": "next lint",
+    "test:auction": "node -r module-alias/register src/services/auctionEndingManager.js"
+  },
+  "dependencies": {
+    "@tiptap/extension-color": "^2.22.3",
+    "@tiptap/extension-image": "^2.22.3",
+    "@tiptap/extension-text-align": "^2.22.3",
+    "@tiptap/extension-text-style": "^2.22.3",
+    "@tiptap/extension-underline": "^2.22.3",
+    "@tiptap/react": "^2.22.3",
+    "@tiptap/starter-kit": "^2.22.3",
+    "axios": "^1.9.0",
+    "date-fns": "^4.1.0",
+    "laravel-echo": "^1.11.1",
+    "next": "15.3.1",
+    "next-intl": "^4.1.0",
+    "node-fetch": "^3.3.2",
+    "pusher-js": "^8.4.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "eslint": "^9",
+    "eslint-config-next": "15.3.1",
+    "module-alias": "^2.2.3"
+  },
+  "_moduleAliases": {
+    "@": "src"
+  }
+}

@@ -1,0 +1,36 @@
+.main {
+  width: fit-content;
+  height: fit-content;
+  background-color: rgba(255, 255, 255);
+  cursor: pointer;
+
+  transition: scale 0.15s ease;
+}
+
+.langShort {
+  width: 50px;
+  height: 50px;
+  border-radius: 100px;
+  background-color: var(--c-accent-6);
+  border: 2px solid var(--c-accent-6);
+
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 17.07px;
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.15s ease;
+}
+
+.main:hover .langShort {
+  background-color: transparent;
+  color: var(--c-accent-6);
+}
+
+.main:active {
+  scale: 0.9;
+}

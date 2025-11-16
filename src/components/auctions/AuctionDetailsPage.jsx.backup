@@ -1,0 +1,1100 @@
+"use client";
+
+import { useEffect, useState, useContext } from "react";
+import axios from "axios";
+import classes from "./AuctionDetailsModal.module.css";
+import AuthContext from "@/store/auth";
+import Image from "next/image";
+import { subscribeToAuction } from "@/utils/realtime";
+// import DetailRow from "./DetailRow";
+
+export default function AuctionDetailsPage({ auctionId }) {
+  const { authData } = useContext(AuthContext);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [data, setData] = useState(null);
+  const [bidAmount, setBidAmount] = useState(null);
+  const [placingBid, setPlacingBid] = useState(false);
+  const [stepSize, setStepSize] = useState(0);
+  const [minRequired, setMinRequired] = useState(0);
+  const [bidError, setBidError] = useState('');
+  const [remainingTime, setRemainingTime] = useState(null);
+
+  // Countdown timer effect
+  useEffect(() => {
+    const updateRemainingTime = () => {
+      const endTime = data?.auction_info?.end_time || data?.end_time;
+      if (endTime) {
+        const calculated = calculateRemainingTime(endTime);
+        setRemainingTime(calculated);
+      }
+    };
+
+    // Update immediately
+    updateRemainingTime();
+
+    // Update every second
+    const interval = setInterval(updateRemainingTime, 1000);
+
+    return () => clearInterval(interval);
+  }, [data?.auction_info?.end_time, data?.end_time]);
+  const [agreeTerms, setAgreeTerms] = useState(false);
+
+  // derive a displayable min increment string from data or computed stepSize
+  const getDisplayIncrement = (d = data, s = stepSize) => {
+    try {
+      const candidates = [
+        d?.auction_info?.bid_increment,
+        d?.auction_info?.min_increment,
+        d?.auction_info?.increment,
+        d?.auction_info?.increment_value,
+        d?.bid_increment,
+        d?.min_increment,
+        d?.increment,
+        d?.increment_value,
+        s,
+      ];
+      for (const c of candidates) {
+        if (c === undefined || c === null || c === '') continue;
+        const n = Number(c);
+        if (!Number.isFinite(n)) continue;
+        if (n === 0) continue; // treat 0 as absent
+        return n.toLocaleString();
+      }
+      return '-';
+    } catch (e) {
+      return '-';
+    }
+  };
+
+  // parse a numeric value leniently from strings like "25,000 AED" or "25,000"
+  const parseNumber = (v) => {
+    if (v == null) return NaN;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
+    try {
+      const s = String(v).replace(/[^0-9.-]+/g, '');
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    } catch (e) {
+      return NaN;
+    }
+  };
+
+  // Calculate remaining time from end time
+  const calculateRemainingTime = (endTime) => {
+    if (!endTime) return null;
+    
+    const end = new Date(endTime);
+    const now = new Date();
+    const diffMs = end - now;
+    
+    if (diffMs <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+    
+    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
+    
+    return { days, hours, minutes, seconds };
+  };
+
+  // temporary in-page toast helper
+  const showToast = (message, ms = 3000) => {
+    if (typeof window === 'undefined') return;
+    try {
+      const id = `tmp-toast-${Date.now()}`;
+      const el = document.createElement('div');
+      el.id = id;
+      el.textContent = message;
+      el.style.position = 'fixed';
+      el.style.left = '50%';
+      el.style.bottom = '24px';
+      el.style.transform = 'translateX(-50%)';
+      el.style.background = 'rgba(0,0,0,0.8)';
+      el.style.color = '#fff';
+      el.style.padding = '10px 14px';
+      el.style.borderRadius = '8px';
+      el.style.zIndex = 999999;
+      el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 160ms ease-in-out, transform 160ms ease-in-out';
+      document.body.appendChild(el);
+      // trigger enter
+      requestAnimationFrame(() => {
+        el.style.opacity = '1';
+        el.style.transform = 'translateX(-50%) translateY(-4px)';
+      });
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(-50%) translateY(0)';
+        setTimeout(() => { try { el.remove(); } catch (e) {} }, 180);
+      }, ms);
+    } catch (e) {
+      // fall back to alert if DOM fails
+      try { alert(message); } catch (er) { /* ignore */ }
+    }
+  };
+
+  // helper to derive stepSize/minRequired/bidAmount from an auction-like object
+  const applyAuctionUpdate = (auctionObj) => {
+    try {
+      if (!auctionObj) return;
+      // try many possible field names for the increment and current price
+      const bidIncRaw = auctionObj?.bid_increment
+        ?? auctionObj?.min_increment
+        ?? auctionObj?.bid_increment_value
+        ?? auctionObj?.min_increment_value
+        ?? auctionObj?.min_increment_amount
+        ?? auctionObj?.increment
+        ?? auctionObj?.increment_value
+        ?? auctionObj?.increment_amount
+        ?? auctionObj?.next_minimum_bid
+        ?? auctionObj?.next_minimum
+        ?? auctionObj?.next_min;
+
+      const bidInc = Number(bidIncRaw ?? 0) || 0;
+
+      const currentRaw = auctionObj?.current_price
+        ?? auctionObj?.current_bid
+        ?? auctionObj?.price
+        ?? auctionObj?.starting_price
+        ?? auctionObj?.amount
+        ?? auctionObj?.value
+        ?? auctionObj?.current;
+
+      const current = Number(currentRaw ?? 0) || 0;
+
+      let newMin = current + (bidInc || 0);
+      // if there is a next_minimum_bid provided explicitly use it
+      const explicitNext = Number(auctionObj?.next_minimum_bid ?? auctionObj?.next_minimum ?? auctionObj?.next_min) || 0;
+      if (explicitNext && explicitNext > newMin) newMin = explicitNext;
+
+      setStepSize(bidInc || 0);
+      setMinRequired(newMin);
+      // set bid amount to next minimum required so user can continue bidding
+      setBidAmount(newMin);
+    } catch (e) {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchDetails = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
+        const res = await axios.get(`${apiBase}/api/auctions/${auctionId}/full-details`, {
+          headers: authData?.token ? { Authorization: `Bearer ${authData.token}` } : {},
+        });
+        if (!mounted) return;
+        const payload = res.data.page_data || res.data;
+        setData(payload);
+        // compute step and minRequired for bidding UI
+        try {
+          const auction = payload.auction_info || payload;
+          applyAuctionUpdate(auction);
+        } catch (e) {
+          // ignore
+        }
+      } catch (err) {
+        console.error(err);
+        setError(err.response?.data?.message || err.message || "Failed to load auction details");
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    fetchDetails();
+    return () => { mounted = false; };
+  }, [auctionId, authData]);
+
+  // Subscribe to realtime bids for this auction and update UI on new.bid
+  useEffect(() => {
+    let unsub = null;
+    // subscribe only on client
+    if (typeof window !== "undefined" && auctionId) {
+      try {
+        unsub = subscribeToAuction(auctionId, (payload) => {
+          try {
+            // Handle auction extension events
+            if (payload?.event === 'auction.extended' || payload?.extended_minutes) {
+              console.log('Auction extended via Pusher - updating display from DB:', payload);
+              setData((prev) => {
+                if (!prev) return prev;
+                const next = { ...prev };
+
+                const newEndTime = payload?.new_end_time || payload?.end_time;
+                if (newEndTime) {
+                  console.log('Updating display with new DB end time:', newEndTime);
+                  if (next.auction_info) {
+                    next.auction_info = { 
+                      ...next.auction_info, 
+                      end_time: newEndTime,
+                      remaining_time: calculateRemainingTime(newEndTime)
+                    };
+                  }
+                  next.end_time = newEndTime;
+                  // Update the countdown timer immediately
+                  setRemainingTime(calculateRemainingTime(newEndTime));
+                }
+
+                return next;
+              });
+              showToast(`Auction extended by ${payload?.extended_minutes || 5} minutes!`);
+              return;
+            }
+
+            // payload shape per backend contract: { auction_id, bid_amount, bidder_id, bidder_name, timestamp }
+            setData((prev) => {
+              if (!prev) return prev;
+              // clone shallowly — keep other fields
+              const next = { ...prev };
+
+              const bidAmount = payload?.bid_amount ?? payload?.amount ?? payload?.current_price;
+              const createdAt = payload?.timestamp || payload?.created_at || new Date().toISOString();
+
+              // update main price fields depending on structure
+              if (next.auction_info) {
+                next.auction_info = { ...next.auction_info };
+                next.auction_info.current_price = bidAmount ?? next.auction_info.current_price;
+                next.auction_info.bids_count = (Number(next.auction_info.bids_count) || 0) + 1;
+                // recompute min/step from auction_info if possible but prefer existing displayed increment
+                try {
+                  const existingIncRaw = prev?.auction_info?.bid_increment ?? prev?.bid_increment;
+                  // prefer payload-provided increment if present, then auction_info fields, then stepSize
+                  const payloadInc = parseNumber(payload?.bid_increment ?? payload?.increment ?? payload?.min_increment ?? payload?.increment_value ?? payload?.next_minimum_bid ?? payload?.next_min ?? 0);
+                  const auctionInc = parseNumber(next.auction_info?.bid_increment ?? next.bid_increment ?? 0);
+                  const updatedInc = Number.isFinite(payloadInc) && payloadInc > 0 ? payloadInc : (Number.isFinite(auctionInc) && auctionInc > 0 ? auctionInc : stepSize);
+                  const existingIncVal = parseNumber(existingIncRaw);
+                  let incrementToUse = Number.isFinite(existingIncVal) && existingIncVal > 0 ? existingIncVal : (Number.isFinite(updatedInc) ? updatedInc : 0);
+                  // If we still don't have an increment (0), try the currently displayed data as a last resort
+                  if ((!incrementToUse || incrementToUse === 0) && data) {
+                    const displayedInc = parseNumber(data?.auction_info?.bid_increment ?? data?.bid_increment ?? 0);
+                    if (Number.isFinite(displayedInc) && displayedInc > 0) incrementToUse = displayedInc;
+                  }
+                  const currentPrice = parseNumber(next.auction_info?.current_price ?? 0) || 0;
+                  const newMin = currentPrice + (incrementToUse || 0);
+                  const prevMin = minRequired; // capture previous minRequired to compare against
+                  setStepSize(Number(incrementToUse) || 0);
+                  setMinRequired(newMin);
+                  // ensure the input is at least the new minimum: parse previous value robustly and set to newMin if missing or below
+                  setBidAmount((prevBid) => {
+                    const prevNum = prevBid == null ? NaN : Number(String(prevBid).replace(/[^0-9.-]+/g, ''));
+                    return (Number.isNaN(prevNum) || prevNum < newMin) ? newMin : prevNum;
+                  });
+                } catch (e) {}
+              } else {
+                next.current_price = bidAmount ?? next.current_price;
+                next.total_bids = (Number(next.total_bids) || 0) + 1;
+                try {
+                  const existingIncRaw = prev?.auction_info?.bid_increment ?? prev?.bid_increment;
+                  const payloadInc = parseNumber(payload?.bid_increment ?? payload?.increment ?? payload?.min_increment ?? payload?.increment_value ?? payload?.next_minimum_bid ?? payload?.next_min ?? 0);
+                  const auctionInc = parseNumber(next.bid_increment ?? next.next_minimum_bid ?? 0);
+                  const updatedInc = Number.isFinite(payloadInc) && payloadInc > 0 ? payloadInc : (Number.isFinite(auctionInc) && auctionInc > 0 ? auctionInc : stepSize);
+                  const existingIncVal = parseNumber(existingIncRaw);
+                  let incrementToUse = Number.isFinite(existingIncVal) && existingIncVal > 0 ? existingIncVal : (Number.isFinite(updatedInc) ? updatedInc : 0);
+                  // If we still don't have an increment (0), try the currently displayed data as a last resort
+                  if ((!incrementToUse || incrementToUse === 0) && data) {
+                    const displayedInc = parseNumber(data?.auction_info?.bid_increment ?? data?.bid_increment ?? 0);
+                    if (Number.isFinite(displayedInc) && displayedInc > 0) incrementToUse = displayedInc;
+                  }
+                  const currentPrice = parseNumber(next.current_price ?? 0) || 0;
+                  const newMin = currentPrice + (incrementToUse || 0);
+                  const prevMin = minRequired; // capture previous minRequired to compare against
+                  setStepSize(Number(incrementToUse) || 0);
+                  setMinRequired(newMin);
+                  // ensure the input is at least the new minimum: parse previous value robustly and set to newMin if missing or below
+                  setBidAmount((prevBid) => {
+                    const prevNum = prevBid == null ? NaN : Number(String(prevBid).replace(/[^0-9.-]+/g, ''));
+                    return (Number.isNaN(prevNum) || prevNum < newMin) ? newMin : prevNum;
+                  });
+                } catch (e) {}
+              }
+
+              // prepend to bidding history for immediate UI feedback
+              const newBid = {
+                id: payload?.id || `${payload?.bidder_id || 'unknown'}-${createdAt}`,
+                amount: bidAmount,
+                // include bidder name if provided by realtime payload
+                user_name: payload?.bidder_name || payload?.user_name || payload?.user?.name || '',
+                created_at: createdAt,
+              };
+
+              next.bidding_history = [newBid, ...(next.bidding_history || [])].slice(0, 50);
+              return next;
+            });
+          } catch (e) {
+            // eslint-disable-next-line no-console
+            console.error("Error applying realtime bid payload:", e, payload);
+          }
+        });
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.warn("Failed to subscribe to realtime auction channel:", e);
+      }
+    }
+
+    return () => {
+      try {
+        if (typeof unsub === "function") unsub();
+      } catch (e) {
+        // ignore
+      }
+    };
+  }, [auctionId]);
+
+  if (loading) return <div className={classes.loading}>Loading...</div>;
+  if (error) return <div className={classes.error}>{error}</div>;
+  if (!data) return <div className={classes.error}>No auction data available</div>;
+
+  return (
+    <div>
+      <h1>Test Auction Page</h1>
+      <p>Auction ID: {auctionId}</p>
+      <p>Title: {data.auction_info?.title || data.title || 'No title'}</p>
+    </div>
+  );
+}
+            <h2>{data.auction_info?.title || data.title || data.lot_number}</h2>
+            <div className={classes.prices}>
+              <div>Current: {data.auction_info?.current_price || data.current_price}</div>
+              <div>Next Min: {data.auction_info?.next_minimum_bid || data.next_minimum_bid || minRequired}</div>
+              {data.auction_info?.status === 'ended' && (
+                <div style={{
+                  marginTop: '8px',
+                  padding: '12px 16px',
+                  borderRadius: '8px',
+                  border: '2px solid',
+                  fontSize: '16px',
+                  fontWeight: '600',
+                  textAlign: 'center',
+                  background: data.auction_info?.winner ? '#ecfdf5' : '#f9fafb',
+                  borderColor: data.auction_info?.winner ? '#a7f3d0' : '#e5e7eb',
+                  color: data.auction_info?.winner ? '#059669' : '#6b7280'
+                }}>
+                  {data.auction_info?.winner ? (
+                    <>
+                      🏆 Winner: {data.auction_info.winner.name}
+                      <div style={{ fontSize: '14px', fontWeight: '500', marginTop: '4px' }}>
+                        Winning Bid: {data.auction_info?.current_price || data.current_price} AED
+                      </div>
+                    </>
+                  ) : (
+                    'Auction Ended - No Winner'
+                  )}
+                </div>
+              )}
+            </div>
+          </header>
+
+          <section className={classes.gallery}>
+          {data.images?.main_image && typeof data.images.main_image === 'string' && data.images.main_image.trim() && (
+            <div className={classes.mainImage}>
+              <Image src={data.images.main_image} alt="main" width={640} height={360} />
+            </div>
+          )}
+          {data.images?.sub_images && data.images.sub_images.length > 0 && (
+            <div className={classes.subImages}>
+              {data.images.sub_images
+                .filter(img => img && (img.url || img.image) && typeof (img.url || img.image) === 'string' && (img.url || img.image).trim()) // Filter out empty/null/undefined images
+                .map((img, idx) => (
+                  <div key={idx} className={classes.thumb}>
+                    <Image src={img.url || img.image} alt={`img-${idx}`} width={140} height={80} />
+                  </div>
+                ))}
+            </div>
+          )}
+          </section>
+
+          {/* Comprehensive Details Section */}
+          <section className={classes.detailsSection}>
+            <h3>Auction Details</h3>
+            <div className={classes.detailsGrid}>
+              <div className={classes.detailItem}>
+                <strong>Lot Number:</strong> {data.lot_number || data.auction_info?.lot_number || data.id || 'N/A'}
+              </div>
+              <div className={classes.detailItem}>
+                <strong>Starting Price:</strong> {data.starting_price || data.auction_info?.starting_price ? `${data.starting_price || data.auction_info?.starting_price} AED` : 'N/A'}
+              </div>
+              <div className={classes.detailItem}>
+                <strong>Current Price:</strong> {data.auction_info?.current_price || data.current_price ? `${data.auction_info?.current_price || data.current_price} AED` : 'N/A'}
+              </div>
+              <div className={classes.detailItem}>
+                <strong>Minimum Increment:</strong> {getDisplayIncrement(data, stepSize)}
+              </div>
+              <div className={classes.detailItem}>
+                <strong>Total Bids:</strong> {data.bidding_history?.length || data.total_bids || data.auction_info?.bids_count || 0}
+              </div>
+              <div className={classes.detailItem}>
+                <strong>Status:</strong> 
+                <span style={{
+                  color: data.auction_info?.status === 'active' ? '#059669' : 
+                         data.auction_info?.status === 'ended' ? '#dc2626' : '#6b7280',
+                  fontWeight: '600'
+                }}>
+                  {data.auction_info?.status === 'active' ? 'Active' : 
+                   data.auction_info?.status === 'ended' ? 'Ended' : 
+                   data.auction_info?.status || 'Unknown'}
+                </span>
+              </div>
+              {data.description && typeof data.description === 'string' && (
+                <div className={classes.detailItem} style={{ gridColumn: '1 / -1' }}>
+                  <strong>Description:</strong> {data.description}
+                </div>
+              )}
+              {data.auction_info?.description && typeof data.auction_info.description === 'string' && (
+                <div className={classes.detailItem} style={{ gridColumn: '1 / -1' }}>
+                  <strong>Description:</strong> {data.auction_info.description}
+                </div>
+              )}
+
+              {/* Fallback: Individual fields for backward compatibility */}
+              {!((data.details && Array.isArray(data.details) && data.details.length > 0) ||
+                 (data.auction_info?.details && Array.isArray(data.auction_info.details) && data.auction_info.details.length > 0)) && (
+                <>
+                  {data.condition && (
+                    <div className={classes.detailItem}>
+                      <strong>Condition:</strong> {typeof data.condition === 'string' || typeof data.condition === 'number' ? data.condition : 'N/A'}
+                    </div>
+                  )}
+                  {data.auction_info?.condition && (
+                    <div className={classes.detailItem}>
+                      <strong>Condition:</strong> {typeof data.auction_info.condition === 'string' || typeof data.auction_info.condition === 'number' ? data.auction_info.condition : 'N/A'}
+                    </div>
+                  )}
+                  {data.year && (
+                    <div className={classes.detailItem}>
+                      <strong>Year:</strong> {typeof data.year === 'string' || typeof data.year === 'number' ? data.year : 'N/A'}
+                    </div>
+                  )}
+                  {data.auction_info?.year && (
+                    <div className={classes.detailItem}>
+                      <strong>Year:</strong> {typeof data.auction_info.year === 'string' || typeof data.auction_info.year === 'number' ? data.auction_info.year : 'N/A'}
+                    </div>
+                  )}
+                  {data.make && (
+                    <div className={classes.detailItem}>
+                      <strong>Make:</strong> {typeof data.make === 'string' ? data.make : 'N/A'}
+                    </div>
+                  )}
+                  {data.auction_info?.make && (
+                    <div className={classes.detailItem}>
+                      <strong>Make:</strong> {typeof data.auction_info.make === 'string' ? data.auction_info.make : 'N/A'}
+                    </div>
+                  )}
+                  {data.model && (
+                    <div className={classes.detailItem}>
+                      <strong>Model:</strong> {typeof data.model === 'string' ? data.model : 'N/A'}
+                    </div>
+                  )}
+                  {data.auction_info?.model && (
+                    <div className={classes.detailItem}>
+                      <strong>Model:</strong> {typeof data.auction_info.model === 'string' ? data.auction_info.model : 'N/A'}
+                    </div>
+                  )}
+                  {data.mileage && !((data.kilometer && data.kilometer !== null) || (data.auction_info?.kilometer && data.auction_info.kilometer !== null)) && (
+                    <div className={classes.detailItem}>
+                      <strong>Mileage:</strong> {typeof data.mileage === 'string' || typeof data.mileage === 'number' ? data.mileage : 'N/A'}
+                    </div>
+                  )}
+                  {data.auction_info?.mileage && !((data.kilometer && data.kilometer !== null) || (data.auction_info?.kilometer && data.auction_info.kilometer !== null)) && (
+                    <div className={classes.detailItem}>
+                      <strong>Mileage:</strong> {typeof data.auction_info.mileage === 'string' || typeof data.auction_info.mileage === 'number' ? data.auction_info.mileage : 'N/A'}
+                    </div>
+                  )}
+                  {data.fuel_type && (
+                    <div className={classes.detailItem}>
+                      <strong>Fuel Type:</strong> {typeof data.fuel_type === 'string' ? data.fuel_type : 'N/A'}
+                    </div>
+                  )}
+                  {data.auction_info?.fuel_type && (
+                    <div className={classes.detailItem}>
+                      <strong>Fuel Type:</strong> {typeof data.auction_info.fuel_type === 'string' ? data.auction_info.fuel_type : 'N/A'}
+                    </div>
+                  )}
+                  {data.transmission && (
+                    <div className={classes.detailItem}>
+                      <strong>Transmission:</strong> {typeof data.transmission === 'string' ? data.transmission : 'N/A'}
+                    </div>
+                  )}
+                  {data.auction_info?.transmission && (
+                    <div className={classes.detailItem}>
+                      <strong>Transmission:</strong> {typeof data.auction_info.transmission === 'string' ? data.auction_info.transmission : 'N/A'}
+                    </div>
+                  )}
+                  {data.color && (
+                    <div className={classes.detailItem}>
+                      <strong>Color:</strong> {typeof data.color === 'string' ? data.color : 'N/A'}
+                    </div>
+                  )}
+                  {data.auction_info?.color && (
+                    <div className={classes.detailItem}>
+                      <strong>Color:</strong> {typeof data.auction_info.color === 'string' ? data.auction_info.color : 'N/A'}
+                    </div>
+                  )}
+                  {data.engine_size && (
+                    <div className={classes.detailItem}>
+                      <strong>Engine Size:</strong> {typeof data.engine_size === 'string' || typeof data.engine_size === 'number' ? data.engine_size : 'N/A'}
+                    </div>
+                  )}
+                  {data.auction_info?.engine_size && (
+                    <div className={classes.detailItem}>
+                      <strong>Engine Size:</strong> {typeof data.auction_info.engine_size === 'string' || typeof data.auction_info.engine_size === 'number' ? data.auction_info.engine_size : 'N/A'}
+                    </div>
+                  )}
+                  {data.body_type && (
+                    <div className={classes.detailItem}>
+                      <strong>Body Type:</strong> {typeof data.body_type === 'string' ? data.body_type : 'N/A'}
+                    </div>
+                  )}
+                  {data.auction_info?.body_type && (
+                    <div className={classes.detailItem}>
+                      <strong>Body Type:</strong> {typeof data.auction_info.body_type === 'string' ? data.auction_info.body_type : 'N/A'}
+                    </div>
+                  )}
+                  {data.doors && (
+                    <div className={classes.detailItem}>
+                      <strong>Doors:</strong> {typeof data.doors === 'string' || typeof data.doors === 'number' ? data.doors : 'N/A'}
+                    </div>
+                  )}
+                  {data.auction_info?.doors && (
+                    <div className={classes.detailItem}>
+                      <strong>Doors:</strong> {typeof data.auction_info.doors === 'string' || typeof data.auction_info.doors === 'number' ? data.auction_info.doors : 'N/A'}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {data.location && (
+                <div className={classes.detailItem}>
+                  <strong>Location:</strong> {typeof data.location === 'string' ? data.location : 'N/A'}
+                </div>
+              )}
+              {data.auction_info?.location && (
+                <div className={classes.detailItem}>
+                  <strong>Location:</strong> {typeof data.auction_info.location === 'string' ? data.auction_info.location : 'N/A'}
+                </div>
+              )}
+              {data.created_at && (
+                <div className={classes.detailItem}>
+                  <strong>Created:</strong> {new Date(data.created_at).toLocaleString()}
+                </div>
+              )}
+              {data.auction_info?.created_at && (
+                <div className={classes.detailItem}>
+                  <strong>Created:</strong> {new Date(data.auction_info.created_at).toLocaleString()}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className={classes.infoRow}>
+          <div className={classes.col}>
+            <h4>Seller Information</h4>
+            <p><strong>Name:</strong> {data.seller?.name || 'N/A'}</p>
+            <p><strong>Phone:</strong> {data.seller?.phone || 'N/A'}</p>
+            {data.seller?.email && <p><strong>Email:</strong> {data.seller.email}</p>}
+            {data.seller?.location && <p><strong>Location:</strong> {data.seller.location}</p>}
+          </div>
+
+          <div className={classes.col}>
+            <h4>Auction Timing</h4>
+            <p><strong>Start:</strong> {(() => {
+              const startTime = data.auction_info?.start_time || data.start_time || data.created_at || data.start_date || 'N/A';
+              return startTime !== 'N/A' ? new Date(startTime).toLocaleString() : 'N/A';
+            })()}</p>
+            <p><strong>End:</strong> {data.auction_info?.end_time || data.end_time ? new Date(data.auction_info?.end_time || data.end_time).toLocaleString() : 'N/A'}</p>
+            <p><strong>Remaining:</strong> {remainingTime ? 
+              `${remainingTime.days}d ${remainingTime.hours}h ${remainingTime.minutes}m ${remainingTime.seconds}s` : 
+              'N/A'}</p>
+            {/* Admin Extend Button */}
+            {(authData?.is_admin || authData?.role === 'admin') && (
+              <>
+                {console.log('Admin check passed, rendering extend button', { is_admin: authData?.is_admin, role: authData?.role })}
+                <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <button
+                    onClick={async () => {
+                      console.log('Extend button clicked - updating database!');
+                      try {
+                        const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
+                        const res = await axios.patch(
+                          `${apiBase}/api/auctions/${auctionId}/extend`,
+                          { minutes: 5 },
+                          { headers: { Authorization: `Bearer ${authData.token}` } }
+                        );
+                        console.log('Database updated successfully:', res.data);
+                        showToast('Auction extended to 5 mins - waiting for realtime update...');
+                      } catch (err) {
+                        console.error('Database update failed:', err);
+                        showToast('Failed to extend auction');
+                      }
+                    }}
+                    disabled={data.auction_info?.status === 'ended'}
+                    style={{
+                      background: data.auction_info?.status === 'ended' ? '#9ca3af' : '#6b7280',
+                      color: '#fff',
+                      padding: '8px 12px',
+                      borderRadius: '6px',
+                      border: 'none',
+                      cursor: data.auction_info?.status === 'ended' ? 'not-allowed' : 'pointer',
+                      fontSize: 12,
+                      fontWeight: '500',
+                      transition: 'background-color 0.2s ease'
+                    }}
+                  >
+                    Extend +5min
+                  </button>
+                  {data.auction_info?.status !== 'ended' && (
+                    <button
+                      onClick={async () => {
+                        if (!confirm('Are you sure you want to end this auction? The highest bidder will be declared the winner.')) {
+                          return;
+                        }
+                        console.log('End auction button clicked - closing auction!');
+                        try {
+                          const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
+                          const res = await axios.patch(
+                            `${apiBase}/api/auctions/${auctionId}/close`,
+                            {},
+                            { headers: { Authorization: `Bearer ${authData.token}` } }
+                          );
+                          console.log('Auction closed successfully:', res.data);
+                          
+                          // Update local state to reflect the changes
+                          setData((prev) => {
+                            if (!prev) return prev;
+                            const next = { ...prev };
+                            if (next.auction_info) {
+                              next.auction_info = { 
+                                ...next.auction_info, 
+                                status: 'ended',
+                                winner: res.data.auction?.winner || null
+                              };
+                            }
+                            next.status = 'ended';
+                            return next;
+                          });
+                          
+                          showToast(`Auction ended! Winner: ${res.data.auction?.winner?.name || 'No winner'}`);
+                        } catch (err) {
+                          console.error('Failed to end auction:', err);
+                          showToast('Failed to end auction');
+                        }
+                      }}
+                      style={{
+                        background: '#dc2626',
+                        color: '#fff',
+                        padding: '8px 12px',
+                        borderRadius: '6px',
+                        border: 'none',
+                        cursor: 'pointer',
+                        fontSize: 12,
+                        fontWeight: '500',
+                        transition: 'background-color 0.2s ease'
+                      }}
+                    >
+                      End Auction
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+          </section>
+          {/* Mobile-first bidding box: visible on small screens above bidding history */}
+          <div className={`${classes.sidebar} ${classes.mobileOnly}`}>
+          <div style={{ fontSize: 18, fontWeight: 700 }}>{data.auction_info?.title || data.title || `#${data.lot_number || data.id}`}</div>
+          <div style={{ marginTop: 10, color: '#c33' }}>⏳ {remainingTime ? 
+            `${remainingTime.days}d ${remainingTime.hours}h ${remainingTime.minutes}m ${remainingTime.seconds}s` : 
+            '—'}</div>
+
+          <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 13, color: '#666' }}>Current Price</div>
+              <div style={{ color: '#0b74ff', fontWeight: 700, fontSize: 18 }}>{data.auction_info?.current_price ? `${data.auction_info.current_price} AED` : (data.current_price ? `${data.current_price} AED` : '-')}</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 13, color: '#666' }}>Min Increment</div>
+              <div style={{ fontWeight: 700 }}>{getDisplayIncrement(data, stepSize)}</div>
+            </div>
+          </div>
+
+          <div style={{ marginTop: 12 }}>
+            <label style={{ display: 'block', fontSize: 13, color: '#666' }}>Bidding Amount</label>
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <button
+                onClick={() => setBidAmount((v) => Math.max((v || minRequired) - (stepSize || 0), minRequired))}
+                disabled={placingBid || data.auction_info?.status === 'ended'}
+                style={{ width: 36, height: 36 }}
+              >
+                —
+              </button>
+              <input
+                type="text"
+                value={bidAmount ? Number(bidAmount).toLocaleString() : ''}
+                onChange={(e) => {
+                  const n = Math.round(Number(String(e.target.value).replace(/[^0-9.-]+/g, '')) || 0);
+                  const snapped = !stepSize ? Math.max(n, minRequired) : Math.max(minRequired, minRequired + Math.round((n - minRequired) / stepSize) * stepSize);
+                  setBidAmount(snapped);
+                  // validation message in Arabic if below required
+                  if (Number(snapped) < Number(minRequired)) {
+                    try {
+                      setBidError(`المبلغ يجب أن يكون على الأقل (${Number(minRequired).toLocaleString()} AED)`);
+                    } catch (e) {
+                      setBidError('المبلغ غير كافٍ');
+                    }
+                  } else {
+                    setBidError('');
+                  }
+                }}
+                disabled={data.auction_info?.status === 'ended'}
+                style={{ flex: 1, padding: 8 }}
+              />
+              <button
+                onClick={() => setBidAmount((v) => (v == null ? (minRequired + (stepSize || 0)) : Math.max(minRequired, v + (stepSize || 0))))}
+                disabled={placingBid || data.auction_info?.status === 'ended'}
+                style={{ width: 36, height: 36 }}
+              >
+                +
+              </button>
+            </div>
+            <div style={{ marginTop: 8, fontSize: 12, color: '#666' }}>
+              Min required: {minRequired ? `${minRequired} AED` : '—'}
+              {stepSize ? ` · Step: ${stepSize}` : ''}
+            </div>
+            {bidError ? <div style={{ marginTop: 8, color: '#c33', fontSize: 13 }}>{bidError}</div> : null}
+          </div>
+
+          <div style={{ marginTop: 12 }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+              <input type="checkbox" checked={agreeTerms} onChange={(e) => setAgreeTerms(!!e.target.checked)} />
+              <span style={{ color: '#666' }}>I agree to terms and conditions &amp; I have inspected the item</span>
+            </label>
+            <div style={{ marginTop: 12 }}>
+              <button
+                onClick={async () => {
+                  // if user didn't agree, show a temporary toast and stop
+                  if (!agreeTerms) {
+                    showToast('Please agree to the terms and confirm you inspected the item');
+                    return;
+                  }
+                  if (!authData || !authData.token) return showToast('Please login first');
+                  const amount = Math.round(Number(bidAmount) || 0);
+                  if (amount < minRequired) {
+                    const msg = `المبلغ يجب أن يكون على الأقل (${Number(minRequired).toLocaleString()} AED)`;
+                    setBidError(msg);
+                    return showToast(msg);
+                  }
+                  setPlacingBid(true);
+                  try {
+                    const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
+                    const res = await axios.post(`${apiBase}/api/auctions/${auctionId}/bid`, { bid_amount: amount }, { headers: { Authorization: `Bearer ${authData.token}` } });
+                    // If backend returned the created bid or updated auction in response, apply it optimistically
+                    try {
+                      const payload = res.data || {};
+                      // If response includes updated auction or bid, merge into state
+                      if (payload.bid || payload.auction || payload.page_data) {
+                        const updated = payload.page_data?.auction_info ? payload.page_data : (payload.auction ? { auction_info: payload.auction } : payload);
+
+                        // merge into state but DO NOT overwrite existing displayed auction_info.bid_increment
+                        setData((prev) => {
+                          const merged = { ...(prev || {}), ...updated };
+
+                          try {
+                            // compute current price from merged shape
+                            const currentPrice = Number(merged.auction_info?.current_price ?? merged.current_price ?? 0) || 0;
+
+                            // prefer the increment already shown on the page (prev) if present; fall back to updated or stepSize
+                            const existingInc = prev?.auction_info?.bid_increment ?? prev?.bid_increment;
+                            const updatedInc = merged.auction_info?.bid_increment ?? merged.bid_increment ?? stepSize;
+                            const incrementToUse = (existingInc != null && existingInc !== '') ? Number(existingInc) : (Number(updatedInc) || 0);
+
+                            const newMin = currentPrice + (incrementToUse || 0);
+
+                            // update local UI numeric state but don't modify merged.auction_info.bid_increment
+                            setStepSize(incrementToUse || 0);
+                            setMinRequired(newMin);
+                            // update the input amount so user sees the next minimum after submit
+                            setBidAmount(newMin);
+                          } catch (e) {
+                            // ignore
+                          }
+
+                          return merged;
+                        });
+                      } else {
+                        // fallback: re-fetch full details and merge without overwriting displayed increment
+                        const r = await axios.get(`${apiBase}/api/auctions/${auctionId}/full-details`, { headers: authData?.token ? { Authorization: `Bearer ${authData.token}` } : {} });
+                        const fetched = r.data.page_data || r.data;
+                        setData((prev) => {
+                          const merged = { ...(prev || {}), ...fetched };
+                          try {
+                            const currentPrice = Number(merged.auction_info?.current_price ?? merged.current_price ?? 0) || 0;
+                            const existingInc = prev?.auction_info?.bid_increment ?? prev?.bid_increment;
+                            const updatedInc = merged.auction_info?.bid_increment ?? merged.bid_increment ?? stepSize;
+                            const incrementToUse = (existingInc != null && existingInc !== '') ? Number(existingInc) : (Number(updatedInc) || 0);
+                            const newMin = currentPrice + (incrementToUse || 0);
+                            setStepSize(incrementToUse || 0);
+                            setMinRequired(newMin);
+                            setBidAmount(newMin);
+                          } catch (e) {}
+                          return merged;
+                        });
+                      }
+                    } catch (e) {
+                      // ignore refresh errors
+                    }
+
+                    // Emit a local DOM event so other components (cards) can update immediately
+                    try {
+                      const evDetail = {
+                        auction_id: auctionId,
+                        bid_amount: amount,
+                        bidder_id: authData?.user?.id || null,
+                        // if backend returned bids_count include it
+                        bids_count: res.data?.bids_count ?? res.data?.bid?.bids_count ?? null,
+                        raw: res.data,
+                      };
+                      window.dispatchEvent(new CustomEvent('auction.bid', { detail: evDetail }));
+                    } catch (e) {
+                      // ignore
+                    }
+
+                    // show formatted success toast for admins/users
+                    try {
+                      const formatted = Number(amount).toLocaleString();
+                      showToast(`You've bid ${formatted} AED. You can place a higher bid anytime.`);
+                    } catch (e) {
+                      showToast('Bid placed successfully');
+                    }
+                  } catch (err) {
+                    console.error('Bid error', err);
+                    showToast(err.response?.data?.message || err.message || 'Bid failed');
+                  } finally {
+                    setPlacingBid(false);
+                  }
+                }}
+                disabled={placingBid || data.auction_info?.status === 'ended'}
+                style={{ width: '100%', background: placingBid ? '#6ea4ff' : '#0b74ff', color: '#fff', padding: '10px 12px', borderRadius: 8 }}
+              >
+                {placingBid ? 'Placing…' : data.auction_info?.status === 'ended' ? 'Auction Ended' : 'Bid Now'}
+              </button>
+            </div>
+          </div>
+        </div>
+        </div>
+
+  {/* Right-side bidding box (desktop only) */}
+  <aside className={`${classes.sidebar} ${classes.desktopOnly}`}>
+          <div style={{ fontSize: 18, fontWeight: 700 }}>{data.auction_info?.title || data.title || `#${data.lot_number || data.id}`}</div>
+          <div style={{ marginTop: 10, color: '#c33' }}>⏳ {remainingTime ? 
+            `${remainingTime.days}d ${remainingTime.hours}h ${remainingTime.minutes}m ${remainingTime.seconds}s` : 
+            '—'}</div>
+
+          <div style={{ marginTop: 12, display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 13, color: '#666' }}>Current Price</div>
+              <div style={{ color: '#0b74ff', fontWeight: 700, fontSize: 18 }}>{data.auction_info?.current_price ? `${data.auction_info.current_price} AED` : (data.current_price ? `${data.current_price} AED` : '-')}</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 13, color: '#666' }}>Min Increment</div>
+              <div style={{ fontWeight: 700 }}>{getDisplayIncrement(data, stepSize)}</div>
+            </div>
+          </div>
+
+          <div style={{ marginTop: 12 }}>
+            <label style={{ display: 'block', fontSize: 13, color: '#666' }}>Bidding Amount</label>
+            <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+              <button
+                onClick={() => setBidAmount((v) => Math.max((v || minRequired) - (stepSize || 0), minRequired))}
+                disabled={placingBid || data.auction_info?.status === 'ended'}
+                style={{ width: 36, height: 36 }}
+              >
+                —
+              </button>
+              <input
+                type="text"
+                value={bidAmount ? Number(bidAmount).toLocaleString() : ''}
+                onChange={(e) => {
+                  const n = Math.round(Number(String(e.target.value).replace(/[^0-9.-]+/g, '')) || 0);
+                  const snapped = !stepSize ? Math.max(n, minRequired) : Math.max(minRequired, minRequired + Math.round((n - minRequired) / stepSize) * stepSize);
+                  setBidAmount(snapped);
+                  // validation message in Arabic if below required
+                  if (Number(snapped) < Number(minRequired)) {
+                    try {
+                      setBidError(`المبلغ يجب أن يكون على الأقل (${Number(minRequired).toLocaleString()} AED)`);
+                    } catch (e) {
+                      setBidError('المبلغ غير كافٍ');
+                    }
+                  } else {
+                    setBidError('');
+                  }
+                }}
+                disabled={data.auction_info?.status === 'ended'}
+                style={{ flex: 1, padding: 8 }}
+              />
+              <button
+                onClick={() => setBidAmount((v) => (v == null ? (minRequired + (stepSize || 0)) : Math.max(minRequired, v + (stepSize || 0))))}
+                disabled={placingBid || data.auction_info?.status === 'ended'}
+                style={{ width: 36, height: 36 }}
+              >
+                +
+              </button>
+            </div>
+            <div style={{ marginTop: 8, fontSize: 12, color: '#666' }}>
+              Min required: {minRequired ? `${minRequired} AED` : '—'}
+              {stepSize ? ` · Step: ${stepSize}` : ''}
+            </div>
+          </div>
+
+          <div style={{ marginTop: 12 }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+              <input type="checkbox" checked={agreeTerms} onChange={(e) => setAgreeTerms(!!e.target.checked)} />
+              <span style={{ color: '#666' }}>I agree to terms and conditions &amp; I have inspected the item</span>
+            </label>
+            <div style={{ marginTop: 12 }}>
+              <button
+                onClick={async () => {
+                  // if user didn't agree, show a temporary toast and stop
+                  if (!agreeTerms) {
+                    showToast('Please agree to the terms and confirm you inspected the item');
+                    return;
+                  }
+                  if (!authData || !authData.token) return showToast('Please login first');
+                  const amount = Math.round(Number(bidAmount) || 0);
+                  if (amount < minRequired) {
+                    const msg = `المبلغ يجب أن يكون على الأقل (${Number(minRequired).toLocaleString()} AED)`;
+                    setBidError(msg);
+                    return showToast(msg);
+                  }
+                  setPlacingBid(true);
+                  try {
+                    const apiBase = process.env.NEXT_PUBLIC_API_URL || '';
+                    const res = await axios.post(`${apiBase}/api/auctions/${auctionId}/bid`, { bid_amount: amount }, { headers: { Authorization: `Bearer ${authData.token}` } });
+                    // If backend returned the created bid or updated auction in response, apply it optimistically
+                    try {
+                      const payload = res.data || {};
+                      // If response includes updated auction or bid, merge into state
+                      if (payload.bid || payload.auction || payload.page_data) {
+                        const updated = payload.page_data?.auction_info ? payload.page_data : (payload.auction ? { auction_info: payload.auction } : payload);
+
+                        // merge into state but DO NOT overwrite existing displayed auction_info.bid_increment
+                        setData((prev) => {
+                          const merged = { ...(prev || {}), ...updated };
+
+                          try {
+                            // compute current price from merged shape
+                            const currentPrice = Number(merged.auction_info?.current_price ?? merged.current_price ?? 0) || 0;
+
+                            // prefer the increment already shown on the page (prev) if present; fall back to updated or stepSize
+                            const existingInc = prev?.auction_info?.bid_increment ?? prev?.bid_increment;
+                            const updatedInc = merged.auction_info?.bid_increment ?? merged.bid_increment ?? stepSize;
+                            const incrementToUse = (existingInc != null && existingInc !== '') ? Number(existingInc) : (Number(updatedInc) || 0);
+
+                            const newMin = currentPrice + (incrementToUse || 0);
+
+                            // update local UI numeric state but don't modify merged.auction_info.bid_increment
+                            setStepSize(incrementToUse || 0);
+                            setMinRequired(newMin);
+                            // update the input amount so user sees the next minimum after submit
+                            setBidAmount(newMin);
+                          } catch (e) {
+                            // ignore
+                          }
+
+                          return merged;
+                        });
+                      } else {
+                        // fallback: re-fetch full details and merge without overwriting displayed increment
+                        const r = await axios.get(`${apiBase}/api/auctions/${auctionId}/full-details`, { headers: authData?.token ? { Authorization: `Bearer ${authData.token}` } : {} });
+                        const fetched = r.data.page_data || r.data;
+                        setData((prev) => {
+                          const merged = { ...(prev || {}), ...fetched };
+                          try {
+                            const currentPrice = Number(merged.auction_info?.current_price ?? merged.current_price ?? 0) || 0;
+                            const existingInc = prev?.auction_info?.bid_increment ?? prev?.bid_increment;
+                            const updatedInc = merged.auction_info?.bid_increment ?? merged.bid_increment ?? stepSize;
+                            const incrementToUse = (existingInc != null && existingInc !== '') ? Number(existingInc) : (Number(updatedInc) || 0);
+                            const newMin = currentPrice + (incrementToUse || 0);
+                            setStepSize(incrementToUse || 0);
+                            setMinRequired(newMin);
+                            setBidAmount(newMin);
+                          } catch (e) {}
+                          return merged;
+                        });
+                      }
+                    } catch (e) {
+                      // ignore refresh errors
+                    }
+
+                    // Emit a local DOM event so other components (cards) can update immediately
+                    try {
+                      const evDetail = {
+                        auction_id: auctionId,
+                        bid_amount: amount,
+                        bidder_id: authData?.user?.id || null,
+                        // if backend returned bids_count include it
+                        bids_count: res.data?.bids_count ?? res.data?.bid?.bids_count ?? null,
+                        raw: res.data,
+                      };
+                      window.dispatchEvent(new CustomEvent('auction.bid', { detail: evDetail }));
+                    } catch (e) {
+                      // ignore
+                    }
+
+                    // show formatted success toast for admins/users
+                    try {
+                      const formatted = Number(amount).toLocaleString();
+                      showToast(`You've bid ${formatted} AED. You can place a higher bid anytime.`);
+                    } catch (e) {
+                      showToast('Bid placed successfully');
+                    }
+                  } catch (err) {
+                    console.error('Bid error', err);
+                    showToast(err.response?.data?.message || err.message || 'Bid failed');
+                  } finally {
+                    setPlacingBid(false);
+                  }
+                }}
+                disabled={placingBid || data.auction_info?.status === 'ended'}
+                style={{ width: '100%', background: placingBid ? '#6ea4ff' : '#0b74ff', color: '#fff', padding: '10px 12px', borderRadius: 8 }}
+              >
+                {placingBid ? 'Placing…' : data.auction_info?.status === 'ended' ? 'Auction Ended' : 'Bid Now'}
+              </button>
+            </div>
+          </div>
+
+          <section className={classes.bids}>
+          <h4>Bidding History</h4>
+          {data.bidding_history && data.bidding_history.length > 0 ? (
+            <ul>
+              {data.bidding_history.map((b) => {
+                const displayName = b.user_name || b.bidder_name || b.user?.name || '—';
+                const rawAmount = b.amount ?? b.bid_amount ?? b.bid_amount_raw ?? '';
+                let amountStr = rawAmount;
+                const n = Number(rawAmount);
+                if (Number.isFinite(n)) {
+                  // show integers without decimals, otherwise show two decimals
+                  if (Math.abs(n % 1) < 1e-9) amountStr = Math.round(n).toLocaleString();
+                  else amountStr = n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                }
+                return (
+                  <li key={b.id || `${b.user_id}-${String(rawAmount)}-${b.created_at}`}>
+                    <strong style={{ marginRight: 8 }}>{displayName}</strong>
+                    <strong>{amountStr}</strong>
+                    <small> ({b.created_at || b.time})</small>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div>No bids yet</div>
+          )}
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}

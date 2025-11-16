@@ -1,0 +1,56 @@
+.main {
+  margin-bottom: 50px;
+}
+
+.title {
+  margin-bottom: 24px;
+
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 120%;
+  color: #101928;
+}
+
+.description {
+  margin-bottom: 32px;
+
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 140%;
+  color: #333333;
+}
+
+.pagesNav {
+  width: 100%;
+  max-width: 450px;
+  border-radius: 8px;
+  border: 1px solid #e4e7ec;
+  overflow: hidden;
+  display: flex;
+}
+
+.pagesNavItem {
+  height: 40px;
+
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: #4f4c4c;
+
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.15s ease;
+}
+
+.pagesNavItem:first-child {
+  border-right: 1px solid #e4e7ec;
+}
+
+.pagesNavItem:where(:hover, .active) {
+  background: #f9ecdb;
+  font-weight: 600;
+  color: #411a09;
+}

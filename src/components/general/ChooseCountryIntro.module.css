@@ -1,0 +1,143 @@
+.backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 999;
+}
+
+.main {
+  width: 500px;
+  max-width: 90%;
+  border-radius: 15px;
+  padding: 30px 20px;
+  background-color: white;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+
+  z-index: 1000;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+:has(.main) {
+  overflow: hidden;
+}
+
+.loadingText,
+.chooseCountryText {
+  margin-bottom: 25px;
+
+  font-size: 18px;
+  font-weight: 700;
+  color: #333;
+}
+
+[dir="rtl"] .chooseCountryText {
+  font-size: 16px;
+}
+
+.loadingText {
+  font-size: 16px;
+}
+
+[dir="rtl"] .loadingText {
+  font-size: 14px;
+}
+
+.countriesInputsContainer {
+  margin-left: 10px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.submitBtn {
+  width: 120px;
+  height: 48px;
+  margin: 0 auto;
+  margin-top: 35px;
+  border-radius: 8px;
+  background-color: var(--c-background);
+
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 48px;
+  color: #fff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.15s ease;
+}
+
+.submitBtn.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.submitBtn:hover {
+  box-shadow: 0 0 0 2px var(--c-background);
+}
+
+.submitBtn:active {
+  scale: 0.9;
+}
+
+/* * Country Input Container Styles * */
+
+.countryInputContainer {
+  font-family: var(--font-montserrat);
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.countryInputContainer input {
+  width: 20px;
+  height: 20px;
+  margin: 0 3px;
+  appearance: none; /* Removes default styles */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background: transparent;
+  background-clip: content-box;
+  border: 2px solid #747583;
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.countryInputContainer input:checked {
+  padding: 3px;
+  border-color: var(--c-background);
+  background-color: var(--c-background);
+}
+
+.countryInputContainer label {
+  cursor: pointer;
+
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 17.07px;
+  color: var(--c-accent-2);
+
+  transition: 0.2s ease;
+}
+
+[dir="rtl"] .countryInputContainer label {
+  font-size: 13px;
+}
+
+.countryInputContainer:has(input:checked) label {
+  color: var(--c-background-hover);
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Register - Test</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;max-width:700px;margin:40px auto;padding:16px}
+    label{display:block;margin:12px 0 4px}
+    input,select,button{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px}
+    button{margin-top:14px;background:#0b74ff;color:#fff;border:0}
+    pre{background:#f7f7f8;border:1px solid #eee;padding:12px;border-radius:6px;white-space:pre-wrap}
+    small.hint{color:#666}
+  </style>
+</head>
+<body>
+  <h1>Register (Test)</h1>
+  <p class="hint">This is a minimal static page you can use to call your register endpoint. Edit <code>API_URL</code> in the script if your backend path differs.</p>
+
+  <form id="registerForm">
+    <label for="name">Name</label>
+    <input id="name" name="name" type="text" placeholder="Full name" required />
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" placeholder="you@example.com" required />
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" placeholder="password" required />
+
+    <label for="password_confirmation">Confirm Password</label>
+    <input id="password_confirmation" name="password_confirmation" type="password" placeholder="repeat password" required />
+
+    <label for="phone">Phone (optional)</label>
+    <input id="phone" name="phone" type="tel" placeholder="+1 555 555 5555" />
+
+    <label for="country">Country (optional)</label>
+    <input id="country" name="country" type="text" placeholder="Country" />
+
+    <button type="submit">Register</button>
+  </form>
+
+  <h3>Server response</h3>
+  <pre id="output">-- no request yet --</pre>
+
+  <script>
+    // Change this if your backend register URL differs. Examples:
+    // - local proxy route in this Next app: '/api/auth/register'
+    // - direct backend: 'https://api.motorssooq.com/api/auth/register'
+    const API_URL = '/api/auth/register';
+
+    const form = document.getElementById('registerForm');
+    const output = document.getElementById('output');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {};
+      new FormData(form).forEach((v,k)=> data[k]=v);
+
+      output.textContent = 'Sending request to: ' + API_URL + '\n\n';
+      try{
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        let bodyText;
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const json = await res.json();
+          bodyText = JSON.stringify(json, null, 2);
+        } else {
+          bodyText = await res.text();
+        }
+        output.textContent += 'Status: ' + res.status + '\n' + bodyText;
+      }catch(err){
+        output.textContent += 'Error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

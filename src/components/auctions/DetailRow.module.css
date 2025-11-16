@@ -1,0 +1,49 @@
+.main {
+  padding: 16px 24px 17px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.main:not(:last-of-type) {
+  border-bottom: 1px solid #d9d9de;
+}
+
+.name {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 24px;
+  color: #3a3a40;
+  flex: 1 0 30%;
+}
+
+.value {
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  color: #42424a;
+  flex: 2 0 60%;
+}
+
+.value ul {
+  list-style-type: square;
+  list-style-position: inside;
+  line-height: 180%;
+}
+
+@media (max-width: 579px) {
+  .main {
+    padding: 14px 24px;
+    padding-left: 12px;
+  }
+
+  .name {
+    font-size: 13px;
+    flex: 1 0 35%;
+  }
+
+  .value {
+    font-size: 14px;
+    flex: 2 0 55%;
+  }
+}

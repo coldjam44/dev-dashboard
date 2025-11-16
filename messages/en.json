@@ -1,0 +1,153 @@
+{
+  "Sidebar": {
+    "1": "Home",
+    "2": "Ads",
+    "3": "Users",
+    "4": "Categories",
+    "5": "Countries",
+    "6": "Settings",
+    "7": "Log Out",
+    "8": "Blogs",
+    "9": "Auction",
+    "deleted": "Deleted"
+  },
+
+  "Ads": {
+    "noAdsFallback": "There are no ads in this category yet."
+  },
+
+  "UserAds": {
+    "noAdsFallback": "There are no ads yet."
+  },
+
+  "Users": {
+    "tableHeads": {
+      "1": "Name",
+      "2": "Email",
+      "3": "Phone number",
+      "4": "Joined At",
+      "5": "Total Ads"
+    }
+  },
+
+  "Countries": {
+    "tableHeads": {
+      "1": "Country",
+      "2": "Currency",
+      "3": "Live Visitors"
+    }
+  },
+
+  "CountryDetails": {
+    "tableHeads": {
+      "1": "City"
+    }
+  },
+
+  "Categories": {
+    "tableHeads": {
+      "1": "Title",
+      "2": "Image",
+      "3": "Has kilometers field",
+      "4": "Live Visitors"
+    }
+  },
+
+  "CategoryFields": {
+    "tableHeads": {
+      "1": "Field Name",
+      "2": "Values"
+    }
+  },
+
+  "MakeModels": {
+    "tableHeads": {
+      "1": "Model"
+    }
+  },
+
+  "SellerProfile": {
+    "following": "Following",
+    "followers": "Followers",
+    "blockBtn": "Block",
+    "unblockBtn": "Unblock",
+    "addAdBtn": "Add Ad for"
+  },
+
+  "AddAd": {
+    "titles": {
+      "1": "Add Ad",
+      "2": "Choose Category",
+      "3": "Upload Main Image",
+      "4": "Upload Images",
+      "5": "Tell us about your car",
+      "6": "Ad Details"
+    },
+    "addBtn": "Add Ad",
+    "updateBtn": "Update Ad"
+  },
+
+  "AddButtons": {
+    "category": "Add Category",
+    "field": "Add Field",
+    "models": "Add Models",
+    "country": "Add Country",
+    "city": "Add City",
+    "blog": "Add Blog"
+  },
+
+  "SignIn": {
+    "title": "Log In",
+    "description": "Enter your data to Log in.",
+    "submitBtn": "Log In"
+  },
+
+  "Settings": {
+    "Header": {
+      "title": "Settings",
+      "description": "Take a look at your Profile.",
+      "navBtn1": "Profile",
+      "navBtn2": "Security"
+    },
+    "Titles": {
+      "1": "Profile photo",
+      "2": "Personal Information",
+      "3": "Update Password"
+    },
+    "Buttons": {
+      "1": "Change Photo",
+      "2": "Save Changes"
+    }
+  },
+
+  "Blogs": {
+    "tableHeads": {
+      "1": "Title",
+      "2": "Description",
+      "3": "Publication Date"
+    }
+  }
+  ,
+  "Auctions": {
+    "title": "Auctions",
+    "total": "Total: {count} auctions",
+    "filters": {
+      "all": "All",
+      "active": "Active",
+      "pending": "Pending",
+      "ended": "Ended"
+    },
+  "addTest": "Add Test Auction",
+  "noAuctions": "No auctions available at the moment.",
+  "cannotBidOwnAuction": "You cannot bid on your own auction.",
+    "card": {
+      "currentPrice": "Current Price:",
+      "startingPrice": "Starting Price:",
+      "endsIn": "Ends in:",
+      "expired": "Expired",
+      "bids": "Bids:",
+      "location": "Location:",
+      "seller": "Seller:"
+    }
+  }
+}

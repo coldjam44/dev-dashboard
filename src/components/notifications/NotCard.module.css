@@ -1,0 +1,171 @@
+.main {
+  padding: 10px 24px;
+  cursor: pointer;
+  border-radius: 10px;
+  background-color: white;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.03);
+
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.main.new,
+.main:hover {
+  background-color: #00a4ff1a;
+}
+
+.main.disabled {
+  pointer-events: none;
+}
+
+.image {
+  width: 60px;
+  min-width: 60px;
+  height: 60px;
+  border-radius: 16.36px;
+  background-color: #fef2f2;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image.circle {
+  border-radius: 100px;
+  position: relative;
+  overflow: hidden;
+}
+
+.image.circle img {
+  object-fit: cover;
+}
+
+.content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.message {
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 25px;
+  color: var(--c-accent-8);
+}
+
+.agoTime {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: #91939f;
+}
+
+.action {
+  height: 40px;
+  margin-top: 15px;
+  overflow: hidden;
+  border-top: 1px solid #e6e7eb;
+  padding-top: 10px;
+
+  display: flex;
+  align-content: stretch;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.actionBtn {
+  /* min-width: 100px; */
+  max-width: 100px;
+  border-radius: 100px;
+  background-color: transparent;
+  border: 1px solid var(--c-border);
+
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-accent-8);
+
+  flex-grow: 1;
+
+  transition: 0.15s ease;
+}
+
+.actionBtn:nth-child(1) {
+  color: var(--c-success);
+  border-color: var(--c-success);
+}
+
+.actionBtn:nth-child(1):hover {
+  background-color: var(--c-success);
+  border-color: var(--c-success);
+  color: white;
+}
+
+.actionBtn:nth-child(2) {
+  color: var(--c-accent-9);
+  border-color: var(--c-accent-9);
+}
+
+.actionBtn:nth-child(2):hover {
+  background-color: var(--c-accent-9);
+  border-color: var(--c-accent-9);
+  color: white;
+}
+
+.actionBtn:nth-child(3) {
+  color: var(--c-error);
+  border-color: var(--c-error);
+}
+
+.actionBtn:nth-child(3):hover {
+  background-color: var(--c-error);
+  border-color: var(--c-error);
+  color: white;
+}
+
+.actionBtn:active {
+  scale: 0.9;
+}
+
+.adDeletedText {
+  font-weight: 700;
+  color: #e74c3c;
+  font-size: 14px;
+  background: #fbeaea;
+  border-radius: 6px;
+  padding: 4px 12px;
+  margin-top: 8px;
+}
+
+.deletedStatusWrapper {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  height: 32px;
+}
+
+@media (max-width: 850px) {
+  .main {
+    padding: 5px 15px;
+  }
+
+  .image {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+  }
+
+  .content {
+    gap: 5px;
+  }
+
+  .message {
+    font-size: 18px;
+  }
+
+  .agoTime {
+    font-size: 11px;
+  }
+}

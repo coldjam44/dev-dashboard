@@ -1,0 +1,80 @@
+.main {
+  position: relative;
+
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.value {
+  min-width: max-content;
+  padding: 10px 20px;
+  border-radius: 100px;
+  border: 3px solid var(--c-background);
+  cursor: pointer;
+
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  color: var(--c-background);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropdown {
+  width: max-content;
+  padding: 7px 4px;
+  border-radius: 13px;
+  background-color: white;
+  box-shadow: 0 1px 15px rgba(0, 0, 0, 0.3);
+
+  z-index: 99;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+
+  display: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.dropdown.active {
+  display: flex;
+  animation: popdown 0.2s ease-out forwards;
+}
+
+.option {
+  width: 100px;
+  padding: 6px 10px;
+  border-radius: 100px;
+
+  font-weight: 500;
+  font-size: 12px;
+  cursor: pointer;
+  text-transform: uppercase;
+  color: var(--c-accent-6);
+
+  transition: 0.15s ease;
+}
+
+.option.active,
+.option:hover {
+  background-color: var(--c-background);
+  color: white;
+}
+
+@keyframes popdown {
+  from {
+    top: 100%;
+    opacity: 0.6;
+  }
+  to {
+    top: calc(100% + 10px);
+    opacity: 1;
+  }
+}

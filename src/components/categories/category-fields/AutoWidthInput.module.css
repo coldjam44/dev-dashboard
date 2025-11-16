@@ -1,0 +1,32 @@
+.addValueInput {
+  /* width: 70px; */
+  padding: 5px;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  border: 1px dashed var(--c-border);
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 100%;
+
+  transition: 0.15s ease;
+}
+
+.addValueInput:hover {
+  border: 1px dashed var(--c-background);
+}
+
+.addValueInput:hover::placeholder {
+  transition: 0.15s ease;
+  color: var(--c-background);
+}
+
+.addValueInput:focus {
+  cursor: initial;
+  border: 1px solid rgba(0, 0, 0, 0.75);
+}
+
+.addValueInput:focus::placeholder {
+  color: var(--c-border);
+}

@@ -1,0 +1,55 @@
+.container{width:900px;max-width:95vw}
+.loading{padding:32px;text-align:center}
+.error{color:#b91c1c;padding:16px}
+.content{display:flex;flex-direction:column;gap:12px;padding:12px}
+.header{display:flex;justify-content:space-between;align-items:center}
+.prices{font-size:14px;color:#374151}
+.gallery{display:flex;flex-direction:column;gap:8px}
+.mainImage{width:100%;overflow:hidden;border-radius:6px}
+.subImages{display:flex;gap:8px}
+.thumb{width:140px;height:80px;overflow:hidden;border-radius:4px}
+.infoRow{display:flex;gap:12px}
+.col{flex:1;background:#f8fafc;padding:8px;border-radius:6px}
+.bids{background:#fff;padding:8px;border-radius:6px}
+.bids ul{list-style:none;margin:0;padding:0}
+.bids li{padding:6px 0;border-bottom:1px solid #eee}
+.actions{display:flex;justify-content:flex-end}
+.closeBtn{background:#111827;color:white;padding:8px 12px;border-radius:6px;border:none}
+
+/* layout columns for larger screens */
+/* default: column layout for mobile-first */
+.content{display:flex;flex-direction:column;gap:12px;padding:12px}
+.mainCol{flex:1}
+.sidebar{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,0.05);width:100%}
+
+/* Left and right column layout */
+.leftColumn{flex:1}
+.rightColumn{width:360px;flex:0 0 360px}
+
+/* infoRow should wrap on small screens */
+.infoRow{display:flex;gap:12px;flex-wrap:wrap}
+.thumb{width:140px;height:80px;overflow:hidden;border-radius:4px}
+
+@media(min-width:900px){
+	.content{flex-direction:row;align-items:flex-start}
+	.sidebar{width:360px;flex:0 0 360px}
+	.mainCol{flex:1}
+	.leftColumn{flex:1}
+	.rightColumn{width:360px;flex:0 0 360px}
+}
+
+/* visibility helpers for mobile/desktop duplicated bidding box */
+.mobileOnly{display:block}
+.desktopOnly{display:none}
+
+@media(min-width:900px){
+	.mobileOnly{display:none}
+	.desktopOnly{display:block}
+}
+
+/* Details section styles */
+.detailsSection{background:#f8fafc;padding:16px;border-radius:8px;margin:16px 0;border:1px solid #e5e7eb}
+.detailsSection h3{margin:0 0 12px 0;font-size:18px;font-weight:600;color:#111827}
+.detailsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.detailItem{background:#fff;padding:8px 12px;border-radius:6px;border:1px solid #e5e7eb;font-size:14px}
+.detailItem strong{color:#374151}

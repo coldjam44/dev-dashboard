@@ -1,0 +1,230 @@
+.main {
+  min-width: 250px;
+  /* padding: 18px; */
+  padding: 10px;
+  /* border-radius: 18px; */
+  border-radius: 10px;
+  background-color: white;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
+
+  transition: 0.15s ease;
+
+  max-width: calc(25% - 12px);
+  flex: 1 0 22%;
+}
+
+.main:hover {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.05);
+}
+
+.main:active {
+  scale: 0.97;
+}
+
+.imageContainer {
+  width: 100%;
+  height: 157px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+.imageContainer img {
+  object-fit: cover;
+}
+
+.content {
+  padding: 0 0.5px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.price {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
+  letter-spacing: -2%;
+  color: var(--c-background);
+}
+
+.status {
+  padding: 3px 7px;
+  border-radius: 8px;
+
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  text-transform: uppercase;
+}
+
+.status.pending {
+  color: var(--c-pending);
+  background-color: rgba(198, 128, 22, 0.1);
+}
+
+.status.approved {
+  color: var(--c-success);
+  background-color: rgba(40, 198, 22, 0.1);
+}
+
+.status.rejected {
+  color: var(--c-accent-9);
+  background-color: rgba(72, 25, 25, 0.1);
+}
+
+.favouriteBtn {
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.favouriteBtn:hover {
+  scale: 1.2;
+}
+
+.favouriteBtn:active {
+  scale: 0.95;
+}
+
+.name {
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 20px;
+  color: var(--c-accent-9);
+}
+
+.userImage {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  position: relative;
+  overflow: hidden;
+}
+
+.userImage img {
+  object-fit: cover;
+}
+
+.row:nth-child(3) {
+  justify-content: flex-start;
+  gap: 50px;
+}
+
+.spec {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -2%;
+  color: var(--c-accent-3);
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.action {
+  height: 40px;
+  margin-top: 15px;
+  overflow: hidden;
+  border-top: 1px solid #e6e7eb;
+  padding-top: 10px;
+
+  display: flex;
+  align-content: stretch;
+  gap: 8px;
+}
+
+.actionBtn {
+  border-radius: 100px;
+  background-color: transparent;
+  border: 1px solid var(--c-border);
+
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-accent-8);
+
+  flex-grow: 1;
+
+  transition: 0.15s ease;
+}
+
+.actionBtn:nth-child(1) {
+  color: var(--c-success);
+  border-color: var(--c-success);
+}
+
+.actionBtn:nth-child(1):hover {
+  background-color: var(--c-success);
+  border-color: var(--c-success);
+  color: white;
+}
+
+.actionBtn:nth-child(2) {
+  color: var(--c-accent-9);
+  border-color: var(--c-accent-9);
+}
+
+.actionBtn:nth-child(2):hover {
+  background-color: var(--c-accent-9);
+  border-color: var(--c-accent-9);
+  color: white;
+}
+
+.actionBtn:nth-child(3) {
+  color: var(--c-error);
+  border-color: var(--c-error);
+}
+
+.actionBtn:nth-child(3):hover {
+  background-color: var(--c-error);
+  border-color: var(--c-error);
+  color: white;
+}
+
+.actionBtn:active {
+  scale: 0.9;
+}
+
+.main:has(.actionBtn:active) {
+  scale: 1;
+}
+
+@media (min-width: 1700px) {
+  .main {
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 1368px) {
+  .main {
+    max-width: calc(33.333333% - 10.67px);
+    flex: 1 0 30%;
+  }
+}
+
+@media (max-width: 1102px) {
+  .main {
+    max-width: calc(50% - 8px);
+    flex: 1 0 45%;
+  }
+}
+
+@media (max-width: 564px) {
+  .main {
+    max-width: 100%;
+  }
+
+  .imageContainer {
+    height: 200px;
+  }
+}

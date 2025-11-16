@@ -1,0 +1,99 @@
+.main {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+.imageContainer {
+  display: none;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.imageContainer img {
+  object-fit: cover;
+}
+
+.imageContainer.active {
+  display: block;
+}
+
+.arrow {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #000000a6;
+  transform-origin: 50% 50%;
+
+  z-index: 2;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.15s ease;
+}
+
+[dir="rtl"] .arrow {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.arrow:hover {
+  background: #000000d2;
+}
+
+.arrow:active {
+  scale: 0.9;
+}
+
+.prev {
+  left: 16px;
+}
+
+[dir="rtl"] .prev {
+  left: unset;
+  right: 16px;
+}
+
+.next {
+  right: 16px;
+}
+
+[dir="rtl"] .next {
+  right: unset;
+  left: 16px;
+}
+
+/* ****** DOTS ****** */
+
+.dots {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5.6px;
+}
+
+.dot {
+  min-width: 7px;
+  height: 7px;
+  background-color: white;
+  border-radius: 100px;
+
+  transition: 0.2s ease;
+}
+
+.dot:where(:hover, .active) {
+  min-width: 22.4px;
+  background-color: #2a60b7;
+}

@@ -1,0 +1,50 @@
+.main {
+  height: 44px;
+  min-width: max-content;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: #4f4c4c;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  transition: 0.15s ease;
+}
+
+/* [dir="rtl"] .main {
+  font-size: 13px;
+} */
+
+.main:where(:hover, .active) {
+  background: #ffece5;
+  border: 1px solid #ffece5;
+  font-weight: 500;
+  color: #101928;
+  padding: 0 18px;
+}
+
+.main path {
+  transition: 0.2s ease;
+}
+
+.main:where(:hover, .active) path {
+  stroke: #00357b;
+}
+/* 
+:where(.main:nth-last-of-type(2), .main:nth-last-of-type(3)):where(
+    :hover,
+    .active
+  )
+  path {
+  fill: #00357b;
+} */
+
+:where(.main:nth-last-of-type(2)):where(:hover, .active) path {
+  fill: #00357b;
+}

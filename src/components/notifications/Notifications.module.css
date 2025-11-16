@@ -1,0 +1,19 @@
+.title {
+  margin-bottom: 38px;
+
+  font-family: var(--font-plus);
+  font-size: 36px;
+  font-weight: 400;
+  /* color: #7e7f8a; */
+  color: var(--c-border);
+}
+
+[dir="rtl"] .title {
+  font-size: 30px;
+}
+
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

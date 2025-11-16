@@ -1,0 +1,143 @@
+:root {
+  --c-background: #00357b;
+  --c-background-hover: #000000;
+  --c-background-light: #00a4ff;
+  --c-background-1: rgb(141, 211, 187);
+  --c-background-1-hover: #defbf1;
+  --c-background-2: #f7f7f8;
+  --c-accent: rgba(17, 34, 17, 0.75);
+  --c-accent-1: #1c1b1f;
+  --c-accent-2: #747583;
+  --c-accent-3: #5e5f6b;
+  --c-accent-4: #4d4e57;
+  --c-accent-5: #13131399;
+  --c-accent-6: #112211;
+  --c-accent-7: #ff8682;
+  --c-accent-8: #111113;
+  --c-accent-9: #481919;
+  --c-accent-10: #6c6c89;
+  --c-accent-11: #7047eb;
+  --c-border: #b8b9c1;
+  --c-error: #de2626;
+  --c-success: #2db01f;
+  --c-pending: #c68016;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-drag: none;
+  /* user-select: none; */
+  -webkit-user-drag: none;
+  -moz-user-drag: none;
+  -ms-user-drag: none;
+}
+
+[dir="rtl"] * {
+  font-family: var(--font-noto) !important;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  font-family: var(--font-inter);
+  background-color: #fafbfc;
+  scroll-behavior: smooth;
+}
+
+main {
+  height: 100vh;
+  display: flex;
+  align-items: stretch;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style-type: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+button,
+input,
+textarea,
+select {
+  border: none;
+  outline: none;
+  font-family: inherit;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  background-color: transparent !important;
+  -webkit-box-shadow: 0 0 0px 1000px white inset !important;
+  color: #000 !important;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield; /* Firefox */
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none; /* Chrome, Safari, Edge */
+  margin: 0;
+}
+
+.page {
+  max-height: 100vh;
+  max-width: calc(100vw - 272px);
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+.page-section {
+  padding: 24px;
+  max-width: 100vw;
+  overflow-x: auto;
+}
+
+.auth-grid {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.auth-grid-side {
+  flex: 1 0 45%;
+}
+
+.no-items-feedback {
+  width: 100%;
+  margin: 20px 0 0;
+
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 26px;
+  text-align: center;
+  color: var(--c-border);
+}
+
+[dir="rtl"] .no-items-feedback {
+  font-size: 14px;
+  line-height: 26px;
+}
+
+@media (max-width: 850px) {
+  .page {
+    max-width: 100vw;
+  }
+}

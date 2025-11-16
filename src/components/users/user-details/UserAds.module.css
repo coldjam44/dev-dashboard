@@ -1,0 +1,30 @@
+.adsHeader {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eeeef0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+}
+
+.title {
+  font-family: var(--font-inter);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 150%;
+}
+
+.adsHeader > *:last-child {
+  margin: 0;
+}
+
+.adsGrid {
+  padding: 24px 0;
+  scroll-margin: 80px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}

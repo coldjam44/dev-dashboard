@@ -1,0 +1,11 @@
+.main {
+  height: 80px;
+  padding: 0 24px;
+  background-color: white;
+  border-bottom: 1px solid #e4e7ec;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}

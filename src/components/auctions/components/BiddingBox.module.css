@@ -1,0 +1,368 @@
+.biddingBox {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  border: 1px solid #e5e7eb;
+  margin-bottom: 1.5rem;
+}
+
+.header {
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.timer {
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  display: inline-block;
+  transform-origin: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.timer:hover {
+  transform: scale(1.05);
+}
+
+.timer.updating {
+  animation: countdownUpdate 0.8s ease-out;
+}
+
+@keyframes timerPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes countdownUpdate {
+  0% {
+    opacity: 0.8;
+    transform: translateY(1px) scale(1.02);
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+    background-color: rgba(59, 130, 246, 0.1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.6);
+    background-color: rgba(59, 130, 246, 0.15);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+
+.priceSection {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #f9fafb;
+  border-radius: 8px;
+}
+
+.priceItem {
+  flex: 1;
+}
+
+.label {
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.value {
+  color: #2563eb;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.priceItem:first-child .value {
+  color: #059669;
+}
+
+.bidInput {
+  margin-bottom: 16px;
+}
+
+.inputLabel {
+  display: block;
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+.inputGroup {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.adjustBtn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: #374151;
+  transition: all 0.2s ease;
+}
+
+.adjustBtn:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.adjustBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bidInputField {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.bidInputField:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.bidHint {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.terms {
+  margin-bottom: 16px;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.checkbox {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.checkboxText {
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.bidButton {
+  width: 100%;
+  background: #2563eb;
+  color: #fff;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.bidButton:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.bidButton:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.auctionEnded {
+  text-align: center;
+  padding: 2rem;
+  color: #6b7280;
+}
+
+.auctionEnded p {
+  margin: 0;
+  font-style: italic;
+}
+
+.userBid {
+  background: #dcfce7;
+  color: #166534;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid #bbf7d0;
+}
+
+.recentBids {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.recentTitle {
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #1f2937;
+  font-size: 14px;
+}
+
+.bidList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bidItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.bidItem:last-child {
+  border-bottom: none;
+}
+
+.bidder {
+  font-size: 13px;
+  color: #374151;
+  font-weight: 500;
+}
+
+.bidAmount {
+  font-weight: 700;
+  color: #2563eb;
+  font-size: 14px;
+}
+
+.noBids {
+  font-style: italic;
+  color: #9ca3af;
+  font-size: 14px;
+  padding: 8px 0;
+}
+
+.realtimeStatus {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.connected {
+  color: #059669;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.disconnected {
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Toast notification styles */
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  min-width: 300px;
+  max-width: 500px;
+  padding: 0;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  animation: slideIn 0.3s ease-out;
+  border: 1px solid;
+}
+
+.toast.error {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.toast.success {
+  background: #dcfce7;
+  border-color: #bbf7d0;
+  color: #059669;
+}
+
+.toastContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+
+.toastMessage {
+  font-size: 14px;
+  font-weight: 500;
+  flex: 1;
+}
+
+.toastClose {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 12px;
+  line-height: 1;
+  transition: opacity 0.2s ease;
+  color: inherit;
+}
+
+.toastClose:hover {
+  opacity: 0.7;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

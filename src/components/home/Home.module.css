@@ -1,0 +1,16 @@
+.statsGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.title {
+  margin: 18px auto 70px auto;
+
+  font-family: var(--font-plus);
+  font-size: 40px;
+  font-weight: 400;
+  letter-spacing: -2px;
+  /* color: #7e7f8a; */
+  color: var(--c-border);
+}

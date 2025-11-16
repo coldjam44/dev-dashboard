@@ -1,0 +1,56 @@
+.descField {
+  padding: 20px 0 0;
+  border-radius: 12px;
+  position: relative;
+  border: 1px solid var(--c-border);
+}
+
+.descField label {
+  padding: 0 4px;
+  background-color: white;
+
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 17.07px;
+  color: var(--c-accent-1);
+
+  position: absolute;
+  top: 0;
+  left: 12px;
+  transform: translateY(-50%);
+
+  transition: 0.15s ease;
+}
+
+[dir="rtl"] .descField label {
+  left: unset;
+  right: 12px;
+}
+
+.descField:has(textarea:focus) label {
+  font-weight: 600;
+}
+
+.descField textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 0 16px;
+  resize: vertical;
+  border-radius: 14px;
+
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 19.5px;
+  color: var(--c-accent-1);
+
+  transition: 0.15s ease;
+}
+
+.descField:has(textarea:focus) {
+  border: 1px solid #79747e;
+}
+
+.main button {
+  max-width: 300px;
+  margin: 20px auto 0;
+}

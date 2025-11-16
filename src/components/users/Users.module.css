@@ -1,0 +1,66 @@
+.clubImageContainer {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+}
+
+.clubImageContainer img {
+  object-fit: cover;
+}
+
+.link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--c-background);
+}
+
+.link:active {
+  color: black;
+}
+
+.blockBtn {
+  background: transparent;
+
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--c-error);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  transition: 0.15s ease;
+}
+
+.blockBtn:hover {
+  transform: translateY(-2px);
+}
+
+.blockBtn:active {
+  scale: 0.9;
+}
+
+.emailBtn {
+  background: transparent;
+  border: 1px solid var(--c-primary);
+  border-radius: 5px;
+  padding: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.15s ease;
+}
+
+.emailBtn:hover {
+  background-color: var(--c-primary);
+  transform: translateY(-2px);
+}
+
+.emailBtn:active {
+  scale: 0.9;
+}

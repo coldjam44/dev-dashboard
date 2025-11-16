@@ -1,0 +1,42 @@
+.checkboxContainer {
+  padding: 0 10px;
+}
+
+.checkboxAlter {
+  width: 40px;
+  height: 20px;
+  padding: 0 2.5px;
+  border-radius: 100px;
+  background-color: #d2d5da;
+  cursor: pointer;
+
+  position: relative;
+
+  transition: 0.2s ease;
+}
+
+.checkboxAlter input {
+  display: none;
+}
+
+.checkboxAlterCircle {
+  width: 15px;
+  height: 15px;
+  border-radius: 100px;
+  background-color: white;
+  box-shadow: 0px 2px 4px #2727271a;
+
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+
+  transition: 0.2s ease;
+}
+
+.checkboxAlter:has(input:checked) {
+  background-color: var(--c-background);
+}
+
+.checkboxAlter:has(input:checked) .checkboxAlterCircle {
+  transform: translateX(20px);
+}

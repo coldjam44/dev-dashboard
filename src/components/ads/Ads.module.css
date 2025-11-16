@@ -1,0 +1,27 @@
+.searchResultsTitle {
+  margin: 42px 0 12px;
+
+  font-family: var(--font-plus);
+  font-size: 26px;
+  font-weight: 400;
+  /* color: #7e7f8a; */
+  color: var(--c-border);
+}
+
+[dir="rtl"] .searchResultsTitle {
+  font-size: 22px;
+}
+
+.adsHeader {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eeeef0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.adsHeader > *:first-child {
+  margin: 0;
+}

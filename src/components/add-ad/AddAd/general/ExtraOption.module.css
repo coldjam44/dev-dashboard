@@ -1,0 +1,55 @@
+.main {
+  height: 40px;
+  min-width: max-content;
+  padding: 0 10px;
+  border-radius: 12px;
+  background-color: #e9f9ff;
+  cursor: pointer;
+  user-select: none;
+
+  flex: 1 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  transition: 0.15s ease;
+}
+
+.main input {
+  display: none;
+}
+
+.name {
+  min-width: max-content;
+
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 15.12px;
+  color: var(--c-accent-3);
+
+  transition: 0.15s ease;
+}
+
+.checkmark {
+  width: 17px;
+  height: 17px;
+  border-radius: 6px;
+  border: 2px solid #5e5f6b;
+
+  transition: border-color 0.15s ease;
+}
+
+.main:has(input:checked) {
+  box-shadow: 0 0 0 1px var(--c-background);
+}
+
+.main:has(input:checked) .checkmark {
+  border-color: var(--c-background);
+  background-image: url("/icons/checked.svg");
+  background-position: center;
+}
+
+.main:has(input:checked) .name {
+  color: var(--c-background);
+}

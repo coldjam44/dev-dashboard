@@ -1,0 +1,86 @@
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px !important;
+}
+
+.addValueForm {
+  /* margin: 18px 0; */
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.value {
+  width: fit-content;
+  height: fit-content;
+  padding: 5px 8px;
+  border-radius: 100px;
+  border: 1px dashed var(--c-border);
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 100%;
+
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  transition: 0.15s ease;
+}
+
+.value.clickable {
+  cursor: pointer;
+  border-color: var(--c-background);
+  color: var(--c-background);
+}
+
+.value:hover {
+  border: 1px solid rgba(0, 0, 0, 0.75);
+}
+
+.value.clickable:hover {
+  border: 1px solid var(--c-background);
+  box-shadow: 0 0 0 1px var(--c-background);
+}
+
+.value.clickable:active {
+  scale: 0.9;
+}
+
+.deleteValueBtn {
+  min-width: 15px;
+  height: 15px;
+  border-radius: 100px;
+  background-color: rgba(222, 38, 38, 0.15);
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: 0.15s ease;
+}
+
+.deleteValueBtn:hover {
+  scale: 1.15;
+}
+
+.deleteValueBtn:active {
+  scale: 0.9;
+}
+
+.noValuesFeedback {
+  padding: 0 10px;
+
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 26px;
+  text-align: center;
+  color: var(--c-border);
+}
+
+[dir="rtl"] .noValuesFeedback {
+  font-size: 12px;
+}

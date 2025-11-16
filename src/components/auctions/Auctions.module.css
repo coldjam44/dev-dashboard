@@ -1,0 +1,211 @@
+.container {
+  width: 100%;
+}
+
+.header {
+  margin-bottom: 24px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--c-accent-1);
+  margin-bottom: 8px;
+}
+
+.notice {
+  margin-left: 12px;
+  padding: 8px 12px;
+  background: rgba(37,99,235,0.08);
+  color: var(--c-primary, #2563eb);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: var(--c-accent-2);
+  font-weight: 500;
+}
+
+.filterBar {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  align-items: center;
+}
+
+.countriesBar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-right: 12px;
+}
+
+.countryBtn {
+  border: none;
+  background: transparent;
+  padding: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.countryFlag {
+  width: 20px;
+  height: 14px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.countryLabel {
+  font-size: 12px;
+  color: var(--c-accent-2);
+  padding: 4px 6px;
+  background: rgba(0,0,0,0.04);
+  border-radius: 4px;
+}
+
+.countrySelected {
+  box-shadow: 0 0 0 2px rgba(37,99,235,0.12);
+}
+
+.addTestBtn {
+  margin-left: 12px;
+  padding: 8px 12px;
+  background: var(--c-primary, #2563eb);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.addTestBtn[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.filterButton {
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--c-accent-2);
+  border-radius: 8px;
+  position: relative;
+  transition: color 200ms ease, background-color 200ms ease, transform 180ms ease;
+}
+
+.filterButton::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  height: 3px;
+  bottom: -6px;
+  border-radius: 3px;
+  background: var(--c-background);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms ease;
+}
+
+.filterButton:hover {
+  color: var(--c-accent-1);
+  transform: translateY(-2px);
+}
+
+.filterAll {
+  color: var(--c-background);
+  background: var(--c-background-2);
+}
+
+.filterAll::after {
+  transform: scaleX(1);
+  background: var(--c-background);
+}
+
+.filterActive {
+  color: white;
+  background: var(--c-success);
+}
+
+.filterActive::after {
+  transform: scaleX(1);
+  background: var(--c-success);
+}
+
+.filterPending {
+  color: white;
+  background: var(--c-pending);
+}
+
+.filterPending::after {
+  transform: scaleX(1);
+  background: var(--c-pending);
+}
+
+.filterEnded {
+  color: white;
+  background: var(--c-error);
+}
+
+.filterEnded::after {
+  transform: scaleX(1);
+  background: var(--c-error);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.loadingContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+.errorContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+.errorContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  padding: 20px;
+}
+
+.errorMessage {
+  color: var(--c-error);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.emptyState {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .title {
+    font-size: 24px;
+  }
+}
